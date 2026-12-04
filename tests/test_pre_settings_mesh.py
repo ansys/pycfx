@@ -892,3 +892,30 @@ def test_mesh_region_queries(pre_load_static_mixer_case: PreProcessing, pytestco
         "F6.B1.P3",
         "F8.B1.P3",
     ]
+
+    if pypre.get_cfx_version() > CFXVersion.v271:
+
+        assert pypre.setup.mesh.get_mesh_connections() == []
+        try:
+            pypre.setup.mesh["StaticMixerMesh"].get_mesh_connections()
+        except AttributeError as e:
+            assert str(e) == (
+                "'mesh_child' object has no attribute 'get_mesh_connections'.\n"
+                "The allowed values are: ['file_path']."
+            )
+
+        # Glue in1 and in2 together, to form a mesh connection.
+        pypre.execute_ccl(">gtmAction, op=gluePrimitives, F7.B1.P3, F9.B1.P3")
+
+        assert pypre.setup.mesh.get_mesh_connections() == [
+            {
+                "connectivity_type": "Glued",
+                "name": "Glued Connection 1",
+                "side_1_primitives": [
+                    "F7.B1.P3",
+                ],
+                "side_2_primitives": [
+                    "F9.B1.P3",
+                ],
+            }
+        ]
