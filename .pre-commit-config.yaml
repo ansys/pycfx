@@ -1,4 +1,5 @@
 repos:
+
   - repo: https://github.com/psf/black
     rev: 258e7dbf348bc23cb70b8cdf693481c04634ebcc  # frozen: 26.10.1
     hooks:
@@ -6,12 +7,12 @@ repos:
         args: [--target-version=py310]
 
   - repo: https://github.com/pycqa/isort
-    rev: 9f905615631c545f5aea2516508109350d1d2f7d  # frozen: 9.0.2a3
+    rev: eb62da318ea543b82340f3d0a52bc0509c7e626e  # frozen: 10.0.0b3
     hooks:
       - id: isort
 
   - repo: https://github.com/PyCQA/flake8
-    rev: 1c7fec1973ed3a7c192dbe1e96906fbbd1dbe49e  # frozen: 7.5.0
+    rev: 960c1d286190804104f7255b97da034446fdaac3  # frozen: 7.5.0
     hooks:
       - id: flake8
         args:
@@ -64,13 +65,13 @@ repos:
       - id: check-yaml
 
   - repo: https://github.com/PyCQA/pylint
-    rev: edc8e376ba4affd43bc07571bdf3a90efc281ba7  # frozen: v4.1.4
+    rev: d1a61011c8deccc8a2db8fbeca16342c30861219  # frozen: v4.1.5
     hooks:
       - id: pylint
         args: ["--reports", "n", "--score", "n", "--rcfile=pylintrc"]
 
   - repo: https://github.com/compilerla/conventional-pre-commit
-    rev: 33b50eb042bee26eac0ee96ad84aa9c1b4dccdd8  # frozen: v4.5.0
+    rev: 81d3af62ea96a1f69f0cfa8745f253d3c4740896  # frozen: v4.5.0
     hooks:
       - id: conventional-pre-commit
         stages: [commit-msg]
