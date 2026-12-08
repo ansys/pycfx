@@ -28,9 +28,11 @@ from typing import Any, Optional
 from ansys.cfx.core.cfx_connection import CFXConnection
 from ansys.cfx.core.common import flobject
 from ansys.cfx.core.common.flobject import StateT
+from ansys.cfx.core.geometry import Geometry
 from ansys.cfx.core.journaling import Journal
 from ansys.cfx.core.services import service_creator
 from ansys.cfx.core.streaming_services.events_streaming import EventsManager
+from ansys.cfx.core.topology import Topology
 from ansys.cfx.core.utils.cfx_version import CFXVersion, get_version_for_file_name
 
 logger = logging.getLogger("pycfx.general")
@@ -243,6 +245,30 @@ class BaseSession:
         self._populate_settings_api_root()
         dir_list = set(list(self.__dict__.keys()) + dir(type(self)) + dir(self._settings_api_root))
         return sorted(dir_list)
+
+    def _get_topology_source(self):
+        """Return the settings object used by the topology and geometry interfaces.
+
+        Subclasses must override this method.
+        """
+        raise NotImplementedError(
+            f"{type(self).__name__} does not support topology or geometry access."
+        )
+
+    def topology(self) -> "Topology":
+        """Return the pre/post topology interface.
+
+        Zone enumeration uses locator queries. Other CFX server
+        operations currently raise ``NotImplementedError``.
+        """
+        return Topology(self._get_topology_source())
+
+    def geometry(self) -> "Geometry":
+        """Return the derived geometry interface.
+
+        CFX server operations currently raise ``NotImplementedError``.
+        """
+        return Geometry(self._get_topology_source())
 
     def execute_ccl(self, command: str, wait: bool = True) -> None:
         """Execute a CCL command."""

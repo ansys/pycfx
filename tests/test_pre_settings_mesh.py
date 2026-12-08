@@ -175,6 +175,21 @@ def test_mesh_objects(pre_load_static_mixer_case: PreProcessing, pytestconfig):
     assert pypre.setup.mesh.get_object_names() == ["StaticMixerMesh"]
 
 
+def test_boundary_surface_geometry(pre_load_static_mixer_case: PreProcessing):
+    pre = pre_load_static_mixer_case
+    if pre.get_cfx_version() < CFXVersion.v272:
+        pytest.skip("Boundary geometry requires Release 27.2 or later.")
+
+    boundary = pre.setup.flow["Flow Analysis 1"].domain["Default Domain"].boundary["out"]
+    coords, sizes = boundary.get_surface_geometry()
+    assert sizes and len(coords) == 3 * sum(sizes)
+    assert len(sizes) == boundary.get_surface_face_total()
+    zone = pre.topology().get_face_zone("/FLOW:Flow Analysis 1/DOMAIN:Default Domain/BOUNDARY:out")
+    assert zone.size() == len(sizes)
+    assert "get_surface_face_total" not in pre.setup.query_names
+    assert "get_surface_geometry" not in pre.setup.query_names
+
+
 def test_mesh_statistics(pre_load_static_mixer_case: PreProcessing, pytestconfig):
     """Test for the get_mesh_statistics query."""
 
