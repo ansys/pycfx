@@ -148,10 +148,10 @@ def test_face_zone_geometry_converts_sizes_and_caches(boundary_face_zone):
 
 def test_face_zone_size_returns_backend_face_total(boundary_face_zone):
     face_zone, boundary = boundary_face_zone
-    boundary.get_surface_face_total.return_value = 17
+    boundary.get_surface_num_of_elements.return_value = 17
 
     assert face_zone.size() == 17
-    boundary.get_surface_face_total.assert_called_once_with()
+    boundary.get_surface_num_of_elements.assert_called_once_with()
 
 
 def test_face_zone_size_rejects_unknown_settings_child():
@@ -163,7 +163,7 @@ def test_face_zone_size_rejects_unknown_settings_child():
 @pytest.mark.parametrize("available,missing", [("geometry", "size"), ("size", "geometry")])
 def test_surface_queries_walk_backend_and_check_each_capability(available, missing):
     results = {"geometry": ([3], [0.0] * 9), "size": 1}
-    queries = {"geometry": "get_surface_geometry", "size": "get_surface_face_total"}
+    queries = {"geometry": "get_surface_geometry", "size": "get_surface_num_of_elements"}
     surface = Mock(spec_set=[queries[available]])
     query = getattr(surface, queries[available])
     query.return_value = ([0.0] * 9, [3]) if available == "geometry" else 1

@@ -209,7 +209,7 @@ class FaceZone:
 
     def size(self) -> int:
         """Return the size of this face zone."""
-        return self._surface_query("get_surface_face_total")()
+        return self._surface_query("get_surface_num_of_elements")()
 
     def get_element_type(self, face_: int) -> FaceElementType:
         """Return the type of a particular face element."""
