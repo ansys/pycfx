@@ -9,6 +9,76 @@ This document contains the release notes for the project.
 
 .. towncrier release notes start
 
+`0.5.0 <https://github.com/ansys/pycfx/releases/tag/v0.5.0>`_ - December 09, 2026
+=================================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Added
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Add container support for CFX 27.1 release
+          - `#190 <https://github.com/ansys/pycfx/pull/190>`_
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Bump https://github.com/ansys/pre-commit-hooks from v0.8.0 to 0.8.1 in the pre-commit group
+          - `#188 <https://github.com/ansys/pycfx/pull/188>`_
+
+        * - Bump the actions group with 12 updates
+          - `#189 <https://github.com/ansys/pycfx/pull/189>`_
+
+        * - Bump the pre-commit group with 2 updates
+          - `#193 <https://github.com/ansys/pycfx/pull/193>`_
+
+        * - Bump https://github.com/ansys/pre-commit-hooks from v0.8.3 to 0.8.4 in the pre-commit group
+          - `#197 <https://github.com/ansys/pycfx/pull/197>`_
+
+        * - Bump the actions group with 11 updates
+          - `#198 <https://github.com/ansys/pycfx/pull/198>`_
+
+
+  .. tab-item:: Maintenance
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update CHANGELOG for v0.4.0
+          - `#186 <https://github.com/ansys/pycfx/pull/186>`_
+
+        * - Update main version to 0.5.dev0
+          - `#187 <https://github.com/ansys/pycfx/pull/187>`_
+
+        * - Update ansys/actions to v11.2.0
+          - `#191 <https://github.com/ansys/pycfx/pull/191>`_
+
+        * - Add auto-release workflow
+          - `#192 <https://github.com/ansys/pycfx/pull/192>`_
+
+        * - Freeze hook versions in the \`\`.pre-commit-config.yaml\`\` file
+          - `#195 <https://github.com/ansys/pycfx/pull/195>`_
+
+
+  .. tab-item:: Test
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Add test for mesh connections
+          - `#194 <https://github.com/ansys/pycfx/pull/194>`_
+
+
 `0.4.0 <https://github.com/ansys/pycfx/releases/tag/v0.4.0>`_ - November 13, 2026
 =================================================================================
 
