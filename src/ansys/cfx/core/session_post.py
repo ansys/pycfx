@@ -70,6 +70,9 @@ class PostProcessing(BaseSession):
                 f"of type '{type(session).__name__}'."
             )
 
+    def _get_topology_source(self):
+        return self.results
+
     @classmethod
     def get_name(cls) -> str | None:
         """Get the session name."""
