@@ -107,6 +107,10 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     steps:
+      - name: Install unzip for Syft on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: choco install unzip --yes --no-progress
       - name: Build wheelhouse and perform smoke test
         uses: ansys/actions/build-wheelhouse@06390ed64756cfc992121a6d6626a811e352c0e9 # v11.2.1
         with:
