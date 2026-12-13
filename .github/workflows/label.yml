@@ -111,7 +111,7 @@ jobs:
     steps:
     - uses: ansys/actions/doc-changelog@06390ed64756cfc992121a6d6626a811e352c0e9 # v11.2.1
       with:
-        token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
+        token: ${{ secrets.GITHUB_TOKEN }}
         use-pull-request-title: true
-        bot-user: ${{ secrets.PYANSYS_CI_BOT_USERNAME }}
+        bot-user: mchen-work
         bot-email: ${{ secrets.PYANSYS_CI_BOT_EMAIL }}
