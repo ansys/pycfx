@@ -247,12 +247,12 @@ class BaseSession:
         return sorted(dir_list)
 
     def _get_topology_source(self):
-        """Return the settings object used by the topology and geometry interfaces.
+        """Return the settings object used by the topology and derived locations interfaces.
 
         Subclasses must override this method.
         """
         raise NotImplementedError(
-            f"{type(self).__name__} does not support topology or geometry access."
+            f"{type(self).__name__} does not support topology or derived locations access."
         )
 
     def topology(self) -> "Topology":
@@ -263,7 +263,7 @@ class BaseSession:
         """
         return Topology(self._get_topology_source())
 
-    def geometry(self) -> "DerivedLocations":
+    def derived_locations(self) -> "DerivedLocations":
         """Return the derived locations interface.
 
         CFX server operations currently raise ``NotImplementedError``.

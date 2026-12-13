@@ -51,7 +51,7 @@ def test_topology_zone_paths(pre_load_static_mixer_case: PreProcessing):
         assert all(isinstance(path, str) and path for path in paths)
 
 
-def test_topology_and_geometry_use_setup_backend():
+def test_topology_and_derived_locations_use_setup_backend():
     connection = Mock(spec=CFXConnection)
     with patch.object(BaseSession, "__init__", return_value=None):
         session = PreProcessing(connection)
@@ -59,12 +59,12 @@ def test_topology_and_geometry_use_setup_backend():
     session.setup = setup
 
     topology = session.topology()
-    geometry = session.geometry()
+    derived_locations = session.derived_locations()
 
     assert isinstance(topology, Topology)
-    assert isinstance(geometry, DerivedLocations)
+    assert isinstance(derived_locations, DerivedLocations)
     assert topology._backend is setup
-    assert geometry.backend() is setup
+    assert derived_locations.backend() is setup
     assert topology.get_cell_zone(path="/mesh/cells/fluid")._backend is setup
     assert topology.get_face_zone(path="/mesh/faces/inlet")._backend is setup
     assert topology.get_node_set(3)._backend is setup
