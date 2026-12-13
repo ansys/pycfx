@@ -28,7 +28,7 @@ from typing import Any, Optional
 from ansys.cfx.core.cfx_connection import CFXConnection
 from ansys.cfx.core.common import flobject
 from ansys.cfx.core.common.flobject import StateT
-from ansys.cfx.core.geometry import Geometry
+from ansys.cfx.core.derived_locations import DerivedLocations
 from ansys.cfx.core.journaling import Journal
 from ansys.cfx.core.services import service_creator
 from ansys.cfx.core.streaming_services.events_streaming import EventsManager
@@ -263,12 +263,12 @@ class BaseSession:
         """
         return Topology(self._get_topology_source())
 
-    def geometry(self) -> "Geometry":
-        """Return the derived geometry interface.
+    def geometry(self) -> "DerivedLocations":
+        """Return the derived locations interface.
 
         CFX server operations currently raise ``NotImplementedError``.
         """
-        return Geometry(self._get_topology_source())
+        return DerivedLocations(self._get_topology_source())
 
     def execute_ccl(self, command: str, wait: bool = True) -> None:
         """Execute a CCL command."""

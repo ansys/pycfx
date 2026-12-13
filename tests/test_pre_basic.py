@@ -25,7 +25,7 @@ from unittest.mock import Mock, patch
 import pytest
 
 from ansys.cfx.core.cfx_connection import CFXConnection
-from ansys.cfx.core.geometry import Geometry
+from ansys.cfx.core.derived_locations import DerivedLocations
 from ansys.cfx.core.session import BaseSession
 from ansys.cfx.core.session_pre import PreProcessing
 from ansys.cfx.core.topology import Topology
@@ -62,7 +62,7 @@ def test_topology_and_geometry_use_setup_backend():
     geometry = session.geometry()
 
     assert isinstance(topology, Topology)
-    assert isinstance(geometry, Geometry)
+    assert isinstance(geometry, DerivedLocations)
     assert topology._backend is setup
     assert geometry.backend() is setup
     assert topology.get_cell_zone(path="/mesh/cells/fluid")._backend is setup

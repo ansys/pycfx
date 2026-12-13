@@ -21,7 +21,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
-"""Derived geometry API for CFX pre/post processing sessions.
+"""Derived locations API for CFX pre/post processing sessions.
 
 Local surface conversion helpers are available. CFX server operations are not
 implemented yet and raise ``NotImplementedError``.
@@ -423,11 +423,11 @@ class NodalVolume:
         raise NotImplementedError("Nodal volume deletion is not implemented for CFX.")
 
 
-class Geometry:
-    """Create derived geometry through a supplied command/query backend."""
+class DerivedLocations:
+    """Create derived locations through a supplied command/query backend."""
 
     def __init__(self, backend: object):
-        """Create the geometry interface without contacting the server."""
+        """Create the derived locations interface without contacting the server."""
         self._backend = backend
 
     def add_slice(

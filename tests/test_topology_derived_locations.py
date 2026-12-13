@@ -25,9 +25,9 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pytest
 
-from ansys.cfx.core.geometry import (
+from ansys.cfx.core.derived_locations import (
     Cutline,
-    Geometry,
+    DerivedLocations,
     Isosurface,
     NodalVolume,
     NodalVolumeComponent,
@@ -219,7 +219,7 @@ def test_surface_components_pass_paths_and_selections():
     ]
 
     with patch.object(Surface, "_create_surface", autospec=True, return_value=None) as create:
-        surface = Geometry(backend=backend).create_surface("surface", components)
+        surface = DerivedLocations(backend=backend).create_surface("surface", components)
 
     assert surface._backend is backend
     create.assert_called_once()
@@ -242,7 +242,7 @@ def test_volume_components_pass_paths_and_selections():
     ]
 
     with patch.object(Volume, "_create_volume", autospec=True, return_value=None) as create:
-        volume = Geometry(backend=backend).create_volume("volume", components)
+        volume = DerivedLocations(backend=backend).create_volume("volume", components)
 
     assert volume._backend is backend
     create.assert_called_once_with(
@@ -285,7 +285,7 @@ def test_node_set_creation_uses_zone_paths_and_keeps_node_set_id(facezones):
     with patch.object(
         NodalVolume, "_create_nodal_volume", autospec=True, return_value=None
     ) as create:
-        volume = Geometry(backend=backend).create_nodal_volume(
+        volume = DerivedLocations(backend=backend).create_nodal_volume(
             "nodes", [NodalVolumeComponent(node_set, [0, 1])]
         )
     assert volume._backend is backend
@@ -313,7 +313,7 @@ def test_node_set_creation_uses_zone_paths_and_keeps_node_set_id(facezones):
 )
 def test_derived_geometry_preserves_backend(factory, geometry_type, create_method, args):
     backend = object()
-    geometry = Geometry(backend=backend)
+    geometry = DerivedLocations(backend=backend)
 
     with patch.object(geometry_type, create_method, autospec=True, return_value=None) as create:
         derived = getattr(geometry, factory)(*args)
@@ -345,4 +345,4 @@ def test_server_operations_are_explicitly_unimplemented(operation):
     backend = object()
 
     with pytest.raises(NotImplementedError, match="not implemented for CFX"):
-        operation(Topology(backend=backend), Geometry(backend=backend))
+        operation(Topology(backend=backend), DerivedLocations(backend=backend))
