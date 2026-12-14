@@ -70,7 +70,7 @@ class PostProcessing(BaseSession):
                 f"of type '{type(session).__name__}'."
             )
 
-    def _get_topology_source(self):
+    def _get_location_settings(self):
         return self.results
 
     @classmethod

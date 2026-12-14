@@ -50,7 +50,7 @@ class PreProcessing(BaseSession):
             file_transfer_service=file_transfer_service,
         )
 
-    def _get_topology_source(self):
+    def _get_location_settings(self):
         return self.setup
 
     @classmethod

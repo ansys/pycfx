@@ -246,7 +246,7 @@ class BaseSession:
         dir_list = set(list(self.__dict__.keys()) + dir(type(self)) + dir(self._settings_api_root))
         return sorted(dir_list)
 
-    def _get_topology_source(self):
+    def _get_location_settings(self):
         """Return the settings object used by the topology and derived locations interfaces.
 
         Subclasses must override this method.
@@ -261,14 +261,14 @@ class BaseSession:
         Zone enumeration uses locator queries. Other CFX server
         operations currently raise ``NotImplementedError``.
         """
-        return Topology(self._get_topology_source())
+        return Topology(self._get_location_settings())
 
     def derived_locations(self) -> "DerivedLocations":
         """Return the derived locations interface.
 
         CFX server operations currently raise ``NotImplementedError``.
         """
-        return DerivedLocations(self._get_topology_source())
+        return DerivedLocations(self._get_location_settings())
 
     def execute_ccl(self, command: str, wait: bool = True) -> None:
         """Execute a CCL command."""
