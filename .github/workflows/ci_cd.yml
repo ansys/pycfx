@@ -112,7 +112,7 @@ jobs:
         shell: pwsh
         run: choco install unzip --yes --no-progress
       - name: Build wheelhouse and perform smoke test
-        uses: ansys/actions/build-wheelhouse@06390ed64756cfc992121a6d6626a811e352c0e9 # v11.2.1
+        uses: ansys/actions/build-wheelhouse@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
         with:
           library-name: ${{ env.LIBRARY_NAME }}
           operating-system: ${{ matrix.os }}
@@ -592,7 +592,7 @@ jobs:
           skip-existing: false
 
       - name: Release to GitHub releases
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           files: |
             ./**/*.whl
