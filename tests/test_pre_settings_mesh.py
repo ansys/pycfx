@@ -184,7 +184,7 @@ def test_boundary_surface_geometry(pre_load_static_mixer_case: PreProcessing):
     coords, sizes = boundary.get_surface_geometry()
     assert sizes and len(coords) == 3 * sum(sizes)
     assert len(sizes) == boundary.get_surface_num_of_elements()
-    zone = pre.topology().get_face_zone("/FLOW:Flow Analysis 1/DOMAIN:Default Domain/BOUNDARY:out")
+    zone = pre.mesh().get_face_zone("/FLOW:Flow Analysis 1/DOMAIN:Default Domain/BOUNDARY:out")
     assert zone.size() == len(sizes)
     assert "get_surface_num_of_elements" not in pre.setup.query_names
     assert "get_surface_geometry" not in pre.setup.query_names

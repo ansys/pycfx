@@ -25,7 +25,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pytest
 
-from ansys.cfx.core.derived_locations import (
+from ansys.cfx.core.locations import (
     Cutline,
     DerivedLocations,
     Isosurface,
@@ -40,7 +40,7 @@ from ansys.cfx.core.derived_locations import (
     get_points_and_faces,
     get_points_and_faces_from_indices,
 )
-from ansys.cfx.core.topology import AdjacencyOrdering, PathAndAdjacencyOrdering, Topology
+from ansys.cfx.core.mesh import AdjacencyOrdering, PathAndAdjacencyOrdering, Topology
 
 
 @pytest.mark.parametrize(

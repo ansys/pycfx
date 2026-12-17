@@ -32,7 +32,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ansys.cfx.core.topology import (
+from ansys.cfx.core.mesh import (
     AdjacencyOrdering,
     CellZone,
     FaceZone,
