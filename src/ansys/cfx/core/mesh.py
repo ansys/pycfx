@@ -23,7 +23,7 @@
 
 """Topology API for CFX pre/post processing sessions.
 
-Zone enumeration delegates to backend locator queries. Other CFX server
+Region enumeration delegates to backend locator queries. Other CFX server
 operations are not implemented yet and raise ``NotImplementedError``.
 """
 
@@ -34,7 +34,7 @@ from ansys.cfx.core.common.flobject import to_python_name
 
 
 class AdjacencyOrdering(str, Enum):
-    """Ordering with respect to a face zone."""
+    """Ordering with respect to a surface region."""
 
     MINUS = "minus"
     PLUS = "plus"
@@ -63,7 +63,7 @@ class FaceElementType(IntEnum):
 
 
 class PathAndAdjacencyOrdering:
-    """Pair of face zone path and adjacency ordering."""
+    """Pair of surface region path and adjacency ordering."""
 
     def __init__(self, path: str, ordering: AdjacencyOrdering):
         """Create the path/ordering pair."""
@@ -72,7 +72,7 @@ class PathAndAdjacencyOrdering:
 
     @property
     def path(self) -> str:
-        """Return the face zone path."""
+        """Return the surface region path."""
         return self._path
 
     @property
@@ -81,37 +81,37 @@ class PathAndAdjacencyOrdering:
         return self._ordering
 
 
-class CellZone:
-    """Cell zone associated with a command/query backend."""
+class VolumeRegion:
+    """Volume region associated with a command/query backend."""
 
-    def __init__(self, backend: object, cell_zone_path: str):
-        """Create a local reference to a cell zone."""
+    def __init__(self, backend: object, volume_region_path: str):
+        """Create a local reference to a volume region."""
         self._backend = backend
-        self._path = cell_zone_path
+        self._path = volume_region_path
 
     @property
     def path(self) -> str:
-        """Return the cell zone path."""
+        """Return the volume region path."""
         return self._path
 
     @property
     def name(self) -> str:
-        """Return the name of the cell zone."""
-        raise NotImplementedError("Cell zone names are not implemented for CFX.")
+        """Return the name of the volume region."""
+        raise NotImplementedError("Volume region names are not implemented for CFX.")
 
     def _closure(self) -> list[PathAndAdjacencyOrdering]:
-        raise NotImplementedError("Cell zone closure is not implemented for CFX.")
+        raise NotImplementedError("Volume region closure is not implemented for CFX.")
 
-    def closure(self) -> list[tuple[AdjacencyOrdering, "FaceZone"]]:
-        """Return the face zones adjacent to the cell zone."""
+    def closure(self) -> list[tuple[AdjacencyOrdering, "SurfaceRegion"]]:
+        """Return the surface regions adjacent to the volume region."""
         return [
-            (path_adj.ordering, FaceZone(self._backend, path_adj.path))
+            (path_adj.ordering, SurfaceRegion(self._backend, path_adj.path))
             for path_adj in self._closure()
         ]
 
     def size(self) -> int:
-        """Return the size of this cell zone."""
-        raise NotImplementedError("Cell zone size is not implemented for CFX.")
+        """Return the size of this volume region."""
+        raise NotImplementedError("Volume region size is not implemented for CFX.")
 
     def get_element_type(self, cell_: int) -> ElementType:
         """Return the type of a particular element."""
@@ -122,24 +122,24 @@ class CellZone:
         raise NotImplementedError("Cell element types are not implemented for CFX.")
 
 
-class FaceZone:
-    """Face zone associated with a command/query backend."""
+class SurfaceRegion:
+    """Surface region associated with a command/query backend."""
 
-    def __init__(self, backend: object, face_zone_path: str):
-        """Create a local reference to a face zone."""
+    def __init__(self, backend: object, surface_region_path: str):
+        """Create a local reference to a surface region."""
         self._backend = backend
-        self._path = face_zone_path
+        self._path = surface_region_path
         self._geometry: tuple[list[int], list[float]] | None = None
 
     @property
     def path(self) -> str:
-        """Return the face zone path."""
+        """Return the surface region path."""
         return self._path
 
     @property
     def name(self) -> str:
-        """Return the name of the face zone."""
-        raise NotImplementedError("Face zone names are not implemented for CFX.")
+        """Return the name of the surface region."""
+        raise NotImplementedError("Surface region names are not implemented for CFX.")
 
     def _settings_steps(self) -> list[tuple[str, ...]] | None:
         if not self._path.startswith("/"):
@@ -166,29 +166,31 @@ class FaceZone:
     def _surface_query(self, query_name: str):
         steps = self._settings_steps()
         if steps is None:
-            raise ValueError(f"Invalid face zone path {self._path!r}")
+            raise ValueError(f"Invalid surface region path {self._path!r}")
         node = self._backend
         for child, *instance in steps:
             node = getattr(node, child, None)
             if node is None:
-                raise ValueError(f"No settings child {child!r} for face zone {self._path!r}")
+                raise ValueError(f"No settings child {child!r} for surface region {self._path!r}")
             if instance:
                 node = node[instance[0]]
         query = getattr(node, query_name, None)
         if not callable(query):
-            raise NotImplementedError(f"Face zone {self._path!r} does not support {query_name}")
+            raise NotImplementedError(
+                f"Surface region {self._path!r} does not support {query_name}"
+            )
         return query
 
-    def adjacent_cell_zone(self, ordering: AdjacencyOrdering) -> CellZone:
-        """Return the cell zone on the given side of this face zone."""
-        return CellZone(self._backend, self._adjacent_cell_zone(ordering))
+    def adjacent_volume_region(self, ordering: AdjacencyOrdering) -> VolumeRegion:
+        """Return the volume region on the given side of this surface region."""
+        return VolumeRegion(self._backend, self._adjacent_volume_region(ordering))
 
-    def _adjacent_cell_zone(self, ordering: AdjacencyOrdering) -> str:
-        raise NotImplementedError("Face zone adjacency is not implemented for CFX.")
+    def _adjacent_volume_region(self, ordering: AdjacencyOrdering) -> str:
+        raise NotImplementedError("Surface region adjacency is not implemented for CFX.")
 
-    def has_adjacent_cell_zone(self, ordering: AdjacencyOrdering) -> bool:
-        """Return whether a cell zone is adjacent on the given side."""
-        raise NotImplementedError("Face zone adjacency is not implemented for CFX.")
+    def has_adjacent_volume_region(self, ordering: AdjacencyOrdering) -> bool:
+        """Return whether a volume region is adjacent on the given side."""
+        raise NotImplementedError("Surface region adjacency is not implemented for CFX.")
 
     def geometry(self) -> tuple[list[int], list[float]]:
         """Return cached surface geometry as offsets and node coordinates."""
@@ -200,15 +202,15 @@ class FaceZone:
     def get_field(
         self, fields, field_name, AdjacencyOrdering: AdjacencyOrdering = AdjacencyOrdering.MINUS
     ):
-        """Return face zone field values."""
-        raise NotImplementedError("Face zone field queries are not implemented for CFX.")
+        """Return surface region field values."""
+        raise NotImplementedError("Surface region field queries are not implemented for CFX.")
 
     def centroids(self, ordering: AdjacencyOrdering = AdjacencyOrdering.MINUS) -> list[float]:
         """Return the face centroids for the given ordering."""
-        raise NotImplementedError("Face zone centroids are not implemented for CFX.")
+        raise NotImplementedError("Surface region centroids are not implemented for CFX.")
 
     def size(self) -> int:
-        """Return the size of this face zone."""
+        """Return the size of this surface region."""
         return self._surface_query("get_surface_num_of_elements")()
 
     def get_element_type(self, face_: int) -> FaceElementType:
@@ -241,25 +243,25 @@ class Topology:
         """Create the topology interface without contacting the server."""
         self._backend = backend
 
-    def get_cell_zone(self, path: str) -> CellZone:
-        """Return a local reference to a cell zone with the given path."""
-        return CellZone(self._backend, path)
+    def get_volume_region(self, path: str) -> VolumeRegion:
+        """Return a local reference to a volume region with the given path."""
+        return VolumeRegion(self._backend, path)
 
-    def get_face_zone(self, path: str) -> FaceZone:
-        """Return a local reference to a face zone with the given path."""
-        return FaceZone(self._backend, path)
+    def get_surface_region(self, path: str) -> SurfaceRegion:
+        """Return a local reference to a surface region with the given path."""
+        return SurfaceRegion(self._backend, path)
 
     def create_node_set(
         self,
         nid: int,
-        cell_zone_path: str,
-        facezones: list[PathAndAdjacencyOrdering] | None = None,
+        volume_region_path: str,
+        surface_regions: list[PathAndAdjacencyOrdering] | None = None,
     ) -> NodeSet:
-        """Create a node set from a cell zone or face zones."""
-        if facezones is not None:
-            self._create_node_set_from_face_zones(nid, cell_zone_path, facezones)
+        """Create a node set from a volume region or surface regions."""
+        if surface_regions is not None:
+            self._create_node_set_from_surface_regions(nid, volume_region_path, surface_regions)
         else:
-            self._create_node_set_from_cell_zone(nid, cell_zone_path)
+            self._create_node_set_from_volume_region(nid, volume_region_path)
         return self.get_node_set(nid)
 
     def get_node_set(self, nid: int) -> NodeSet:
@@ -275,13 +277,13 @@ class Topology:
         self._delete_node_set(nid)
 
     @property
-    def all_cell_zone_paths(self) -> list[str]:
-        """Return the paths of all cell zones."""
+    def all_volume_region_paths(self) -> list[str]:
+        """Return the paths of all volume regions."""
         return self._backend.get_all_volume_locator_paths()
 
     @property
-    def all_face_zone_paths(self) -> list[str]:
-        """Return the paths of all face zones."""
+    def all_surface_region_paths(self) -> list[str]:
+        """Return the paths of all surface regions."""
         return self._backend.get_all_surface_locator_paths()
 
     @property
@@ -289,11 +291,11 @@ class Topology:
         """Return the IDs of all node sets."""
         raise NotImplementedError("Node set enumeration is not implemented for CFX.")
 
-    def _create_node_set_from_cell_zone(self, nid: int, cell_zone_path: str) -> None:
+    def _create_node_set_from_volume_region(self, nid: int, volume_region_path: str) -> None:
         raise NotImplementedError("Node set creation is not implemented for CFX.")
 
-    def _create_node_set_from_face_zones(
-        self, nid: int, cell_zone_path: str, facezones: list[PathAndAdjacencyOrdering]
+    def _create_node_set_from_surface_regions(
+        self, nid: int, volume_region_path: str, surface_regions: list[PathAndAdjacencyOrdering]
     ) -> None:
         raise NotImplementedError("Node set creation is not implemented for CFX.")
 

@@ -34,10 +34,10 @@ import numpy as np
 
 from ansys.cfx.core.mesh import (
     AdjacencyOrdering,
-    CellZone,
-    FaceZone,
     NodeSet,
     PathAndAdjacencyOrdering,
+    SurfaceRegion,
+    VolumeRegion,
 )
 
 
@@ -304,9 +304,9 @@ class SurfaceSlice(BaseGeometry):
 
 @dataclass
 class VolumeComponent:
-    """A cell zone and an optional element selection."""
+    """A volume region and an optional element selection."""
 
-    cell_zone: CellZone
+    volume_region: VolumeRegion
     selection: list[int] | None = None
 
 
@@ -319,7 +319,7 @@ class Volume:
         self._name = name
         self._create_volume(
             name,
-            [component.cell_zone.path for component in components],
+            [component.volume_region.path for component in components],
             [component.selection for component in components],
         )
 
@@ -342,9 +342,9 @@ class Volume:
 
 @dataclass
 class SurfaceComponent:
-    """A face zone, adjacency ordering, and an optional element selection."""
+    """A surface region, adjacency ordering, and an optional element selection."""
 
-    face_zone: FaceZone
+    surface_region: SurfaceRegion
     ordering: AdjacencyOrdering
     selection: list[int] | None = None
 
@@ -359,7 +359,7 @@ class Surface:
         self._create_surface(
             name,
             [
-                PathAndAdjacencyOrdering(component.face_zone.path, component.ordering)
+                PathAndAdjacencyOrdering(component.surface_region.path, component.ordering)
                 for component in components
             ],
             [component.selection for component in components],
@@ -376,7 +376,7 @@ class Surface:
     def _create_surface(
         self,
         name: str,
-        zones: list[PathAndAdjacencyOrdering],
+        regions: list[PathAndAdjacencyOrdering],
         selections: list[list[int] | None],
     ) -> None:
         raise NotImplementedError("Surface creation is not implemented for CFX.")
@@ -455,11 +455,11 @@ class DerivedLocations:
         return Isosurface(self._backend, name, volume_name, field_name, value)
 
     def create_volume(self, name: str, components: list[VolumeComponent]) -> Volume:
-        """Create a volume from cell zone components."""
+        """Create a volume from volume region components."""
         return Volume(self._backend, name, components)
 
     def create_surface(self, name: str, components: list[SurfaceComponent]) -> Surface:
-        """Create a surface from face zone components."""
+        """Create a surface from surface region components."""
         return Surface(self._backend, name, components)
 
     def create_nodal_volume(self, name: str, components: list[NodalVolumeComponent]) -> NodalVolume:

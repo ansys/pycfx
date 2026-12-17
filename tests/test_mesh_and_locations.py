@@ -44,10 +44,10 @@ from ansys.cfx.core.mesh import AdjacencyOrdering, PathAndAdjacencyOrdering, Top
 
 
 @pytest.mark.parametrize(
-    "zone_property, query_name",
+    "region_property, query_name",
     [
-        ("all_cell_zone_paths", "get_all_volume_locator_paths"),
-        ("all_face_zone_paths", "get_all_surface_locator_paths"),
+        ("all_volume_region_paths", "get_all_volume_locator_paths"),
+        ("all_surface_region_paths", "get_all_surface_locator_paths"),
     ],
 )
 @pytest.mark.parametrize(
@@ -57,32 +57,32 @@ from ansys.cfx.core.mesh import AdjacencyOrdering, PathAndAdjacencyOrdering, Top
         ["/mesh/Static Mixer/zones/second", "/mesh/Other Mesh/zones/first"],
     ],
 )
-def test_zone_enumeration_queries_backend(zone_property, query_name, paths):
+def test_region_enumeration_queries_backend(region_property, query_name, paths):
     backend = Mock(spec_set=["get_all_volume_locator_paths", "get_all_surface_locator_paths"])
     query = getattr(backend, query_name)
     query.return_value = paths
     topology = Topology(backend=backend)
 
-    assert getattr(topology, zone_property) == paths
+    assert getattr(topology, region_property) == paths
 
     query.assert_called_once_with()
 
 
 @pytest.mark.parametrize(
-    "zone_property, query_name",
+    "region_property, query_name",
     [
-        ("all_cell_zone_paths", "get_all_volume_locator_paths"),
-        ("all_face_zone_paths", "get_all_surface_locator_paths"),
+        ("all_volume_region_paths", "get_all_volume_locator_paths"),
+        ("all_surface_region_paths", "get_all_surface_locator_paths"),
     ],
 )
-def test_zone_enumeration_propagates_backend_error(zone_property, query_name):
+def test_region_enumeration_propagates_backend_error(region_property, query_name):
     backend = Mock(spec_set=["get_all_volume_locator_paths", "get_all_surface_locator_paths"])
     query = getattr(backend, query_name)
     error = RuntimeError("Locator query failed")
     query.side_effect = error
 
     with pytest.raises(RuntimeError, match="Locator query failed") as exc_info:
-        getattr(Topology(backend=backend), zone_property)
+        getattr(Topology(backend=backend), region_property)
 
     assert exc_info.value is error
     query.assert_called_once_with()
@@ -126,38 +126,40 @@ def test_surface_conversion(convert, offsets, points, expected_faces):
 
 
 @pytest.fixture
-def boundary_face_zone():
+def boundary_surface_region():
     backend = Mock(spec_set=["flow"])
     path = "/FLOW:Flow Analysis 1/DOMAIN:Default Domain/BOUNDARY:in.1"
     boundary = Mock()
     backend.flow = {
         "Flow Analysis 1": Mock(domain={"Default Domain": Mock(boundary={"in.1": boundary})})
     }
-    return Topology(backend=backend).get_face_zone(path=path), boundary
+    return Topology(backend=backend).get_surface_region(path=path), boundary
 
 
-def test_face_zone_geometry_converts_sizes_and_caches(boundary_face_zone):
-    face_zone, boundary = boundary_face_zone
+def test_surface_region_geometry_converts_sizes_and_caches(boundary_surface_region):
+    surface_region, boundary = boundary_surface_region
     nodes = [float(i) for i in range(21)]
     boundary.get_surface_geometry.return_value = (nodes, [3, 4])
 
-    assert face_zone.geometry() == ([3, 7], nodes)
-    assert face_zone.geometry() == ([3, 7], nodes)
+    assert surface_region.geometry() == ([3, 7], nodes)
+    assert surface_region.geometry() == ([3, 7], nodes)
     boundary.get_surface_geometry.assert_called_once_with()
 
 
-def test_face_zone_size_returns_backend_face_total(boundary_face_zone):
-    face_zone, boundary = boundary_face_zone
+def test_surface_region_size_returns_backend_face_total(boundary_surface_region):
+    surface_region, boundary = boundary_surface_region
     boundary.get_surface_num_of_elements.return_value = 17
 
-    assert face_zone.size() == 17
+    assert surface_region.size() == 17
     boundary.get_surface_num_of_elements.assert_called_once_with()
 
 
-def test_face_zone_size_rejects_unknown_settings_child():
-    face_zone = Topology(backend=object()).get_face_zone(path="/mesh/Static Mixer/faces/inlet")
+def test_surface_region_size_rejects_unknown_settings_child():
+    surface_region = Topology(backend=object()).get_surface_region(
+        path="/mesh/Static Mixer/faces/inlet"
+    )
     with pytest.raises(ValueError, match="No settings child 'mesh'"):
-        face_zone.size()
+        surface_region.size()
 
 
 @pytest.mark.parametrize("available,missing", [("geometry", "size"), ("size", "geometry")])
@@ -168,39 +170,41 @@ def test_surface_queries_walk_backend_and_check_each_capability(available, missi
     query = getattr(surface, queries[available])
     query.return_value = ([0.0] * 9, [3]) if available == "geometry" else 1
     backend = Mock(python_name="results", mesh=Mock(user_surface={"Cut:A.1": surface}))
-    zone = Topology(backend).get_face_zone("/MESH/USER SURFACE:Cut:A.1")
+    region = Topology(backend).get_surface_region("/MESH/USER SURFACE:Cut:A.1")
 
-    assert zone.settings_path == ("results", "mesh", "user_surface", "Cut:A.1")
-    assert getattr(zone, available)() == results[available]
+    assert region.settings_path == ("results", "mesh", "user_surface", "Cut:A.1")
+    assert getattr(region, available)() == results[available]
     query.assert_called_once_with()
     with pytest.raises(NotImplementedError, match=queries[missing]):
-        getattr(zone, missing)()
+        getattr(region, missing)()
 
 
-def test_zone_adjacency_preserves_paths():
+def test_region_adjacency_preserves_paths():
     backend = object()
-    cell_zone = Topology(backend=backend).get_cell_zone(path="/mesh/Static Mixer/cells/fluid")
-    adjacent_zones = [
+    volume_region = Topology(backend=backend).get_volume_region(
+        path="/mesh/Static Mixer/cells/fluid"
+    )
+    adjacent_regions = [
         PathAndAdjacencyOrdering("/mesh/Static Mixer/faces/inlet", AdjacencyOrdering.MINUS),
         PathAndAdjacencyOrdering("/mesh/Other Mesh/faces/inlet", AdjacencyOrdering.PLUS),
     ]
 
-    with patch.object(cell_zone, "_closure", return_value=adjacent_zones):
-        closure = cell_zone.closure()
+    with patch.object(volume_region, "_closure", return_value=adjacent_regions):
+        closure = volume_region.closure()
 
-    assert [(ordering, zone.path) for ordering, zone in closure] == [
+    assert [(ordering, region.path) for ordering, region in closure] == [
         (AdjacencyOrdering.MINUS, "/mesh/Static Mixer/faces/inlet"),
         (AdjacencyOrdering.PLUS, "/mesh/Other Mesh/faces/inlet"),
     ]
-    for ordering, face_zone in closure:
-        assert face_zone._backend is backend
+    for ordering, surface_region in closure:
+        assert surface_region._backend is backend
         with patch.object(
-            face_zone, "_adjacent_cell_zone", return_value=cell_zone.path
+            surface_region, "_adjacent_volume_region", return_value=volume_region.path
         ) as get_adjacent:
-            adjacent_cell_zone = face_zone.adjacent_cell_zone(ordering)
+            adjacent_volume_region = surface_region.adjacent_volume_region(ordering)
         get_adjacent.assert_called_once_with(ordering)
-        assert adjacent_cell_zone.path == "/mesh/Static Mixer/cells/fluid"
-        assert adjacent_cell_zone._backend is backend
+        assert adjacent_volume_region.path == "/mesh/Static Mixer/cells/fluid"
+        assert adjacent_volume_region._backend is backend
 
 
 def test_surface_components_pass_paths_and_selections():
@@ -208,12 +212,12 @@ def test_surface_components_pass_paths_and_selections():
     topology = Topology(backend=backend)
     components = [
         SurfaceComponent(
-            topology.get_face_zone(path="/mesh/Static Mixer/faces/inlet"),
+            topology.get_surface_region(path="/mesh/Static Mixer/faces/inlet"),
             AdjacencyOrdering.MINUS,
             [0, 2],
         ),
         SurfaceComponent(
-            topology.get_face_zone(path="/mesh/Other Mesh/faces/inlet"),
+            topology.get_surface_region(path="/mesh/Other Mesh/faces/inlet"),
             AdjacencyOrdering.PLUS,
         ),
     ]
@@ -223,10 +227,10 @@ def test_surface_components_pass_paths_and_selections():
 
     assert surface._backend is backend
     create.assert_called_once()
-    instance, name, zones, selections = create.call_args.args
+    instance, name, regions, selections = create.call_args.args
     assert instance is surface
     assert name == "surface"
-    assert [(zone.path, zone.ordering) for zone in zones] == [
+    assert [(region.path, region.ordering) for region in regions] == [
         ("/mesh/Static Mixer/faces/inlet", AdjacencyOrdering.MINUS),
         ("/mesh/Other Mesh/faces/inlet", AdjacencyOrdering.PLUS),
     ]
@@ -237,8 +241,8 @@ def test_volume_components_pass_paths_and_selections():
     backend = object()
     topology = Topology(backend=backend)
     components = [
-        VolumeComponent(topology.get_cell_zone(path="/mesh/Static Mixer/cells/fluid"), [1, 3]),
-        VolumeComponent(topology.get_cell_zone(path="/mesh/Other Mesh/cells/fluid")),
+        VolumeComponent(topology.get_volume_region(path="/mesh/Static Mixer/cells/fluid"), [1, 3]),
+        VolumeComponent(topology.get_volume_region(path="/mesh/Other Mesh/cells/fluid")),
     ]
 
     with patch.object(Volume, "_create_volume", autospec=True, return_value=None) as create:
@@ -254,30 +258,30 @@ def test_volume_components_pass_paths_and_selections():
 
 
 @pytest.mark.parametrize(
-    "facezones",
+    "surface_regions",
     [
         None,
         [],
         [PathAndAdjacencyOrdering("/mesh/Static Mixer/faces/inlet", AdjacencyOrdering.MINUS)],
     ],
 )
-def test_node_set_creation_uses_zone_paths_and_keeps_node_set_id(facezones):
+def test_node_set_creation_uses_region_paths_and_keeps_node_set_id(surface_regions):
     backend = object()
     topology = Topology(backend=backend)
-    cell_zone_path = "/mesh/Static Mixer/cells/fluid"
+    volume_region_path = "/mesh/Static Mixer/cells/fluid"
     with (
-        patch.object(topology, "_create_node_set_from_cell_zone") as from_cell,
-        patch.object(topology, "_create_node_set_from_face_zones") as from_faces,
+        patch.object(topology, "_create_node_set_from_volume_region") as from_cell,
+        patch.object(topology, "_create_node_set_from_surface_regions") as from_faces,
     ):
         node_set = topology.create_node_set(
-            nid=7, cell_zone_path=cell_zone_path, facezones=facezones
+            nid=7, volume_region_path=volume_region_path, surface_regions=surface_regions
         )
 
-    if facezones is None:
-        from_cell.assert_called_once_with(7, cell_zone_path)
+    if surface_regions is None:
+        from_cell.assert_called_once_with(7, volume_region_path)
         from_faces.assert_not_called()
     else:
-        from_faces.assert_called_once_with(7, cell_zone_path, facezones)
+        from_faces.assert_called_once_with(7, volume_region_path, surface_regions)
         from_cell.assert_not_called()
     assert node_set.id == 7
     assert node_set._backend is backend
@@ -325,7 +329,7 @@ def test_derived_geometry_preserves_backend(factory, geometry_type, create_metho
 @pytest.mark.parametrize(
     "operation",
     [
-        lambda topology, geometry: topology.get_face_zone("/mesh/faces/inlet").get_field(
+        lambda topology, geometry: topology.get_surface_region("/mesh/faces/inlet").get_field(
             object(), "Pressure"
         ),
         lambda topology, geometry: topology.create_node_set(1, "/mesh/cells/fluid"),
@@ -335,7 +339,7 @@ def test_derived_geometry_preserves_backend(factory, geometry_type, create_metho
             "surface",
             [
                 SurfaceComponent(
-                    topology.get_face_zone("/mesh/faces/inlet"), AdjacencyOrdering.MINUS
+                    topology.get_surface_region("/mesh/faces/inlet"), AdjacencyOrdering.MINUS
                 )
             ],
         ),

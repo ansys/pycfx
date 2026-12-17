@@ -40,13 +40,13 @@ def test_launch_pre(pypre: PreProcessing, pytestconfig):
 
 
 @pytest.mark.cfx_version(">=27.2.0")
-def test_mesh_zone_paths(pre_load_static_mixer_case: PreProcessing):
+def test_mesh_region_paths(pre_load_static_mixer_case: PreProcessing):
     session = pre_load_static_mixer_case
     if session.get_cfx_version() < CFXVersion.v272:
         pytest.skip("Topology locator queries require Engine 272 or later.")
 
     mesh = session.mesh()
-    for paths in (mesh.all_cell_zone_paths, mesh.all_face_zone_paths):
+    for paths in (mesh.all_volume_region_paths, mesh.all_surface_region_paths):
         assert paths
         assert all(isinstance(path, str) and path for path in paths)
 
@@ -65,7 +65,7 @@ def test_mesh_and_locations_use_setup_backend():
     assert isinstance(locations, DerivedLocations)
     assert mesh._backend is setup
     assert locations.backend() is setup
-    assert mesh.get_cell_zone(path="/mesh/cells/fluid")._backend is setup
-    assert mesh.get_face_zone(path="/mesh/faces/inlet")._backend is setup
+    assert mesh.get_volume_region(path="/mesh/cells/fluid")._backend is setup
+    assert mesh.get_surface_region(path="/mesh/faces/inlet")._backend is setup
     assert mesh.get_node_set(3)._backend is setup
     assert connection.mock_calls == []
