@@ -50,6 +50,9 @@ class PreProcessing(BaseSession):
             file_transfer_service=file_transfer_service,
         )
 
+    def _get_location_settings(self):
+        return self.setup
+
     @classmethod
     def get_name(cls) -> str | None:
         """Get the session name."""

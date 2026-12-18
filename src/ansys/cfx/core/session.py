@@ -29,6 +29,8 @@ from ansys.cfx.core.cfx_connection import CFXConnection
 from ansys.cfx.core.common import flobject
 from ansys.cfx.core.common.flobject import StateT
 from ansys.cfx.core.journaling import Journal
+from ansys.cfx.core.locations import DerivedLocations
+from ansys.cfx.core.mesh import Topology
 from ansys.cfx.core.services import service_creator
 from ansys.cfx.core.streaming_services.events_streaming import EventsManager
 from ansys.cfx.core.utils.cfx_version import CFXVersion, get_version_for_file_name
@@ -243,6 +245,30 @@ class BaseSession:
         self._populate_settings_api_root()
         dir_list = set(list(self.__dict__.keys()) + dir(type(self)) + dir(self._settings_api_root))
         return sorted(dir_list)
+
+    def _get_location_settings(self):
+        """Return the settings object used by the topology and derived locations interfaces.
+
+        Subclasses must override this method.
+        """
+        raise NotImplementedError(
+            f"{type(self).__name__} does not support topology or derived locations access."
+        )
+
+    def mesh(self) -> "Topology":
+        """Return the pre/post topology interface.
+
+        Zone enumeration uses locator queries. Other CFX server
+        operations currently raise ``NotImplementedError``.
+        """
+        return Topology(self._get_location_settings())
+
+    def locations(self) -> "DerivedLocations":
+        """Return the derived locations interface.
+
+        CFX server operations currently raise ``NotImplementedError``.
+        """
+        return DerivedLocations(self._get_location_settings())
 
     def execute_ccl(self, command: str, wait: bool = True) -> None:
         """Execute a CCL command."""
