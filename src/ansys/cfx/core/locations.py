@@ -109,7 +109,7 @@ class BaseGeometry:
         """Return the volume name."""
         return self._volume_name
 
-    def geometry(self) -> tuple[list[int], list[float]]:
+    def geometry(self) -> tuple[list[int], list[float]]:  # pragma: no cover
         """Return geometry in a derived class."""
         raise NotImplementedError("Geometry retrieval must be implemented by a derived class.")
 
@@ -119,7 +119,7 @@ class BaseGeometry:
     def __exit__(self, exc_type, exc_val, exc_tb):
         self._delete()
 
-    def _delete(self) -> None:
+    def _delete(self) -> None:  # pragma: no cover
         raise NotImplementedError("Geometry deletion must be implemented by a derived class.")
 
 
@@ -143,21 +143,21 @@ class Slice(BaseGeometry):
 
     def _add_slice(
         self, name: str, volume_name: str, point: Sequence[float], normal: Sequence[float]
-    ) -> None:
+    ) -> None:  # pragma: no cover
         raise NotImplementedError("Slice creation is not implemented for CFX.")
 
-    def _slice_geometry(self, name: str) -> tuple[list[int], list[float]]:
+    def _slice_geometry(self, name: str) -> tuple[list[int], list[float]]:  # pragma: no cover
         raise NotImplementedError("Slice geometry is not implemented for CFX.")
 
     def geometry(self) -> tuple[list[int], list[float]]:
         """Return the slice geometry."""
         return self._slice_geometry(self._name)
 
-    def get_field(self, fields, field_name, node_values: bool = False):
+    def get_field(self, fields, field_name, node_values: bool = False):  # pragma: no cover
         """Return slice field values."""
         raise NotImplementedError("Slice field queries are not implemented for CFX.")
 
-    def _delete_slice(self, name: str) -> None:
+    def _delete_slice(self, name: str) -> None:  # pragma: no cover
         raise NotImplementedError("Slice deletion is not implemented for CFX.")
 
 
@@ -187,24 +187,24 @@ class Isosurface(BaseGeometry):
 
     def _create_isosurface(
         self, name: str, volume_name: str, field_name: str, value: float
-    ) -> None:
+    ) -> None:  # pragma: no cover
         raise NotImplementedError("Isosurface creation is not implemented for CFX.")
 
-    def _isosurface_geometry(self, name: str) -> tuple[list[int], list[float]]:
+    def _isosurface_geometry(self, name: str) -> tuple[list[int], list[float]]:  # pragma: no cover
         raise NotImplementedError("Isosurface geometry is not implemented for CFX.")
 
     def geometry(self) -> tuple[list[int], list[float]]:
         """Return the isosurface geometry."""
         return self._isosurface_geometry(self._name)
 
-    def get_field(self, fields, field_name):
+    def get_field(self, fields, field_name):  # pragma: no cover
         """Return isosurface field values."""
         raise NotImplementedError("Isosurface field queries are not implemented for CFX.")
 
-    def _reevaluate_isosurface(self, name: str) -> None:
+    def _reevaluate_isosurface(self, name: str) -> None:  # pragma: no cover
         raise NotImplementedError("Isosurface reevaluation is not implemented for CFX.")
 
-    def _delete_isosurface(self, name: str) -> None:
+    def _delete_isosurface(self, name: str) -> None:  # pragma: no cover
         raise NotImplementedError("Isosurface deletion is not implemented for CFX.")
 
 
@@ -226,7 +226,7 @@ class Cutline(BaseGeometry):
     def _delete(self) -> None:
         self._delete_cutline(self._name)
 
-    def _cutline_geometry(self, name: str) -> list[float]:
+    def _cutline_geometry(self, name: str) -> list[float]:  # pragma: no cover
         raise NotImplementedError("Cutline geometry is not implemented for CFX.")
 
     def geometry(self) -> tuple[list[int], list[float]]:
@@ -242,16 +242,16 @@ class Cutline(BaseGeometry):
         offsets = [2 * (i + 1) for i in range(n_mid_points)]
         return offsets, mid_point_coords
 
-    def get_field(self, fields, field_name, node_values: bool = False):
+    def get_field(self, fields, field_name, node_values: bool = False):  # pragma: no cover
         """Return cutline field values."""
         raise NotImplementedError("Cutline field queries are not implemented for CFX.")
 
     def _add_cutline(
         self, name: str, volume_name: str, point1: Sequence[float], point2: Sequence[float]
-    ) -> None:
+    ) -> None:  # pragma: no cover
         raise NotImplementedError("Cutline creation is not implemented for CFX.")
 
-    def _delete_cutline(self, name: str) -> None:
+    def _delete_cutline(self, name: str) -> None:  # pragma: no cover
         raise NotImplementedError("Cutline deletion is not implemented for CFX.")
 
 
@@ -276,7 +276,7 @@ class SurfaceSlice(BaseGeometry):
     def _delete(self) -> None:
         self._delete_surface_slice(self._name)
 
-    def _surface_slice_geometry(self, name: str) -> list[float]:
+    def _surface_slice_geometry(self, name: str) -> list[float]:  # pragma: no cover
         raise NotImplementedError("Surface slice geometry is not implemented for CFX.")
 
     def geometry(self) -> tuple[list[int], list[float]]:
@@ -289,16 +289,16 @@ class SurfaceSlice(BaseGeometry):
         offsets = [2 * (i + 1) for i in range(n_points)]
         return offsets, unduplicate
 
-    def get_field(self, fields, field_name):
+    def get_field(self, fields, field_name):  # pragma: no cover
         """Return surface slice field values."""
         raise NotImplementedError("Surface slice field queries are not implemented for CFX.")
 
     def _add_surface_slice(
         self, name: str, surface_name: str, point: Sequence[float], normal: Sequence[float]
-    ) -> None:
+    ) -> None:  # pragma: no cover
         raise NotImplementedError("Surface slice creation is not implemented for CFX.")
 
-    def _delete_surface_slice(self, name: str) -> None:
+    def _delete_surface_slice(self, name: str) -> None:  # pragma: no cover
         raise NotImplementedError("Surface slice deletion is not implemented for CFX.")
 
 
@@ -333,10 +333,10 @@ class Volume:
 
     def _create_volume(
         self, name: str, paths: list[str], selections: list[list[int] | None]
-    ) -> None:
+    ) -> None:  # pragma: no cover
         raise NotImplementedError("Volume creation is not implemented for CFX.")
 
-    def _delete_volume(self, name: str) -> None:
+    def _delete_volume(self, name: str) -> None:  # pragma: no cover
         raise NotImplementedError("Volume deletion is not implemented for CFX.")
 
 
@@ -378,10 +378,10 @@ class Surface:
         name: str,
         regions: list[PathAndAdjacencyOrdering],
         selections: list[list[int] | None],
-    ) -> None:
+    ) -> None:  # pragma: no cover
         raise NotImplementedError("Surface creation is not implemented for CFX.")
 
-    def _delete_surface(self, name: str) -> None:
+    def _delete_surface(self, name: str) -> None:  # pragma: no cover
         raise NotImplementedError("Surface deletion is not implemented for CFX.")
 
 
@@ -416,10 +416,10 @@ class NodalVolume:
 
     def _create_nodal_volume(
         self, name: str, ids: list[int], selections: list[list[int] | None]
-    ) -> None:
+    ) -> None:  # pragma: no cover
         raise NotImplementedError("Nodal volume creation is not implemented for CFX.")
 
-    def _delete_nodal_volume(self, name: str) -> None:
+    def _delete_nodal_volume(self, name: str) -> None:  # pragma: no cover
         raise NotImplementedError("Nodal volume deletion is not implemented for CFX.")
 
 

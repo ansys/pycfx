@@ -41,6 +41,33 @@ from ansys.cfx.core.locations import (
     get_points_and_faces_from_indices,
 )
 from ansys.cfx.core.mesh import AdjacencyOrdering, PathAndAdjacencyOrdering, Topology
+from ansys.cfx.core.session_pre import PreProcessing
+from ansys.cfx.core.utils.cfx_version import CFXVersion
+
+
+@pytest.mark.cfx_version(">=27.2.0")
+def test_static_mixer_surface_geometry(pre_load_static_mixer_case: PreProcessing):
+    pre = pre_load_static_mixer_case
+    if pre.get_cfx_version() < CFXVersion.v272:
+        pytest.skip("Boundary geometry requires Release 27.2 or later.")
+
+    mesh = pre.mesh()
+    paths = mesh.all_surface_region_paths
+    assert paths
+    for path in paths:
+        region = mesh.get_surface_region(path)
+        offsets, coordinates = region.geometry()
+        assert region.size() == len(offsets) > 0
+
+        faces, points = get_points_and_faces((offsets, coordinates))
+        assert points.shape == (offsets[-1], 3)
+        np.testing.assert_array_equal(points.ravel(), coordinates)
+        start = 0
+        for index, end in enumerate(offsets):
+            assert end - start >= 3
+            assert faces[index + start : index + end + 1] == [end - start, *range(start, end)]
+            start = end
+        assert len(faces) == len(offsets) + len(points)
 
 
 @pytest.mark.parametrize(

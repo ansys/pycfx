@@ -95,11 +95,11 @@ class VolumeRegion:
         return self._path
 
     @property
-    def name(self) -> str:
+    def name(self) -> str:  # pragma: no cover
         """Return the name of the volume region."""
         raise NotImplementedError("Volume region names are not implemented for CFX.")
 
-    def _closure(self) -> list[PathAndAdjacencyOrdering]:
+    def _closure(self) -> list[PathAndAdjacencyOrdering]:  # pragma: no cover
         raise NotImplementedError("Volume region closure is not implemented for CFX.")
 
     def closure(self) -> list[tuple[AdjacencyOrdering, "SurfaceRegion"]]:
@@ -109,15 +109,15 @@ class VolumeRegion:
             for path_adj in self._closure()
         ]
 
-    def size(self) -> int:
+    def size(self) -> int:  # pragma: no cover
         """Return the size of this volume region."""
         raise NotImplementedError("Volume region size is not implemented for CFX.")
 
-    def get_element_type(self, cell_: int) -> ElementType:
+    def get_element_type(self, cell_: int) -> ElementType:  # pragma: no cover
         """Return the type of a particular element."""
         raise NotImplementedError("Cell element types are not implemented for CFX.")
 
-    def get_element_types(self) -> list[ElementType]:
+    def get_element_types(self) -> list[ElementType]:  # pragma: no cover
         """Return the types of all elements."""
         raise NotImplementedError("Cell element types are not implemented for CFX.")
 
@@ -137,7 +137,7 @@ class SurfaceRegion:
         return self._path
 
     @property
-    def name(self) -> str:
+    def name(self) -> str:  # pragma: no cover
         """Return the name of the surface region."""
         raise NotImplementedError("Surface region names are not implemented for CFX.")
 
@@ -185,10 +185,10 @@ class SurfaceRegion:
         """Return the volume region on the given side of this surface region."""
         return VolumeRegion(self._backend, self._adjacent_volume_region(ordering))
 
-    def _adjacent_volume_region(self, ordering: AdjacencyOrdering) -> str:
+    def _adjacent_volume_region(self, ordering: AdjacencyOrdering) -> str:  # pragma: no cover
         raise NotImplementedError("Surface region adjacency is not implemented for CFX.")
 
-    def has_adjacent_volume_region(self, ordering: AdjacencyOrdering) -> bool:
+    def has_adjacent_volume_region(self, ordering: AdjacencyOrdering) -> bool:  # pragma: no cover
         """Return whether a volume region is adjacent on the given side."""
         raise NotImplementedError("Surface region adjacency is not implemented for CFX.")
 
@@ -201,11 +201,13 @@ class SurfaceRegion:
 
     def get_field(
         self, fields, field_name, AdjacencyOrdering: AdjacencyOrdering = AdjacencyOrdering.MINUS
-    ):
+    ):  # pragma: no cover
         """Return surface region field values."""
         raise NotImplementedError("Surface region field queries are not implemented for CFX.")
 
-    def centroids(self, ordering: AdjacencyOrdering = AdjacencyOrdering.MINUS) -> list[float]:
+    def centroids(
+        self, ordering: AdjacencyOrdering = AdjacencyOrdering.MINUS
+    ) -> list[float]:  # pragma: no cover
         """Return the face centroids for the given ordering."""
         raise NotImplementedError("Surface region centroids are not implemented for CFX.")
 
@@ -213,11 +215,11 @@ class SurfaceRegion:
         """Return the size of this surface region."""
         return self._surface_query("get_surface_num_of_elements")()
 
-    def get_element_type(self, face_: int) -> FaceElementType:
+    def get_element_type(self, face_: int) -> FaceElementType:  # pragma: no cover
         """Return the type of a particular face element."""
         raise NotImplementedError("Face element types are not implemented for CFX.")
 
-    def get_element_types(self) -> list[FaceElementType]:
+    def get_element_types(self) -> list[FaceElementType]:  # pragma: no cover
         """Return the types of all face elements."""
         raise NotImplementedError("Face element types are not implemented for CFX.")
 
@@ -287,20 +289,22 @@ class Topology:
         return self._backend.get_all_surface_locator_paths()
 
     @property
-    def all_node_set_ids(self) -> list[int]:
+    def all_node_set_ids(self) -> list[int]:  # pragma: no cover
         """Return the IDs of all node sets."""
         raise NotImplementedError("Node set enumeration is not implemented for CFX.")
 
-    def _create_node_set_from_volume_region(self, nid: int, volume_region_path: str) -> None:
+    def _create_node_set_from_volume_region(
+        self, nid: int, volume_region_path: str
+    ) -> None:  # pragma: no cover
         raise NotImplementedError("Node set creation is not implemented for CFX.")
 
     def _create_node_set_from_surface_regions(
         self, nid: int, volume_region_path: str, surface_regions: list[PathAndAdjacencyOrdering]
-    ) -> None:
+    ) -> None:  # pragma: no cover
         raise NotImplementedError("Node set creation is not implemented for CFX.")
 
-    def _delete_node_set(self, nid: int) -> None:
+    def _delete_node_set(self, nid: int) -> None:  # pragma: no cover
         raise NotImplementedError("Node set deletion is not implemented for CFX.")
 
-    def _node_set_exists(self, nid: int) -> bool:
+    def _node_set_exists(self, nid: int) -> bool:  # pragma: no cover
         raise NotImplementedError("Node set lookup is not implemented for CFX.")
