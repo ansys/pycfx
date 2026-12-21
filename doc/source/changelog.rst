@@ -9,6 +9,51 @@ This document contains the release notes for the project.
 
 .. towncrier release notes start
 
+`0.6.0 <https://github.com/ansys/pycfx/releases/tag/v0.6.0>`_ - December 18, 2026
+=================================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Added
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Simba CFX - Expose topology and geometry APIs
+          - `#201 <https://github.com/ansys/pycfx/pull/201>`_
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update grpcio-health-checking requirement from <1.86.0,>=1.30.0 to >=1.30.0,<1.87.0
+          - `#202 <https://github.com/ansys/pycfx/pull/202>`_
+
+        * - Bump softprops/action-gh-release from 3.0.4 to 3.0.5 in the actions group across 1 directory
+          - `#203 <https://github.com/ansys/pycfx/pull/203>`_
+
+
+  .. tab-item:: Maintenance
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Bump dev version to v0.6.dev0
+          - `#199 <https://github.com/ansys/pycfx/pull/199>`_
+
+        * - Update CHANGELOG for v0.5.0
+          - `#200 <https://github.com/ansys/pycfx/pull/200>`_
+
+        * - Bump build-wheelhouse action to v11.2.2
+          - `#205 <https://github.com/ansys/pycfx/pull/205>`_
+
+
 `0.5.0 <https://github.com/ansys/pycfx/releases/tag/v0.5.0>`_ - December 09, 2026
 =================================================================================
 
